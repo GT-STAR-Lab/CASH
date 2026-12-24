@@ -66,6 +66,14 @@ class SimpleFireMPE(SimpleMPE):
             **kwargs,
         )
 
+        # training teams are drawn from the first train_pool_size entries of agent_rads / agent_accels
+        self.train_pool_size = kwargs["train_pool_size"] if "train_pool_size" in kwargs else num_agents
+        if "train_pool_size" in kwargs:
+            pool_len = min(len(self.agent_rads), len(self.agent_accels))
+            assert (
+                num_agents <= self.train_pool_size <= pool_len
+            ), f"train_pool_size {self.train_pool_size} must be between num_agents {num_agents} and the pool length {pool_len}"
+
     def get_obs(self, state: State) -> Dict[str, chex.Array]:
         def _obs(aidx: int):
             def shift_array(arr, i):
@@ -246,8 +254,8 @@ class SimpleFireMPE(SimpleMPE):
             agent_rads = self.agent_rads
             agent_accels = self.agent_accels
         else:
-            # randomly sample N_agents' capabilities from the possible agent pool (hence w/out replacement)
-            selected_agents = jax.random.choice(key_c, self.num_agents, shape=(self.num_agents,), replace=False)
+            # randomly sample N_agents' capabilities from the first train_pool_size agents in the pool (hence w/out replacement)
+            selected_agents = jax.random.choice(key_c, self.train_pool_size, shape=(self.num_agents,), replace=False)
             agent_rads = self.agent_rads[selected_agents]
             agent_accels = self.agent_accels[selected_agents]
             # unless a test distribution is provided and this is a test_env
