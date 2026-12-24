@@ -41,7 +41,9 @@ ENV_KWARGS:
   num_agents: 3
   num_landmarks: 2
 
-  # NOTE: if these lists are longer than num_agents, env will sample num_agents randomly from them each train iter
+  # NOTE: each train reset samples num_agents randomly from the first train_pool_size entries of these lists
+  # (train_pool_size defaults to num_agents, so later entries are unused unless it is set, e.g. train_pool_size: 5)
+  # NOTE: with all 5 entries below, 5 of the 10 possible teams cannot put out both fires
   # NOTE: hijacking agent_rads = firefighting capability
   agent_rads: [0.3, 0.2, 0.1, 0.1, 0.2]
   agent_accels: [1, 2, 3, 3, 2]
